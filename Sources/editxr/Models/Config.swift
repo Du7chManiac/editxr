@@ -23,6 +23,12 @@ struct Config: Codable {
     var openAIAccessToken: String? = nil
     var openAIRefreshToken: String? = nil
     var openAIExpiresAt: Double? = nil
+    // Ollama serves an OpenAI-compatible API at :11434 by default. Optional so
+    // configs written before Ollama support still decode; nil falls back to the
+    // built-in defaults in LLMConfig.
+    var ollamaHost: String? = nil
+    var ollamaPort: Int? = nil
+    var ollamaModel: String? = nil
     
     static let configPath: String = {
         let home = FileManager.default.homeDirectoryForCurrentUser.path

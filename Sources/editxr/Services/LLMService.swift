@@ -10,13 +10,26 @@ struct LLMConfig {
     var model: String = "qwen2.5-7b-instruct"
     var maxTokens: Int = 1024
     var temperature: Float = 0.7
-    
+
     var baseURL: String {
         "http://\(host):\(port)"
     }
-    
+
     static func load(from path: String? = nil) -> LLMConfig {
         return LLMConfig()
+    }
+}
+
+/// Connection details for a local Ollama server. Ollama exposes an
+/// OpenAI-compatible API under `/v1`, so it reuses the same request path as
+/// LM Studio — only the host/port/model differ.
+struct OllamaConfig {
+    var host: String = "localhost"
+    var port: Int = 11434
+    var model: String = "llama3.2"
+
+    var baseURL: String {
+        "http://\(host):\(port)"
     }
 }
 
@@ -81,6 +94,7 @@ struct LLMResult {
 /// Service for communicating with LM Studio via OpenAI-compatible API
 class LLMService {
     var config: LLMConfig
+    var ollamaConfig: OllamaConfig = OllamaConfig()
     var provider: LLMProvider = .lmStudio
     var openAIAccessToken: String? = nil
     var openRouterKey: String? = nil
@@ -113,6 +127,8 @@ class LLMService {
         switch provider {
         case .lmStudio:
             return (config.baseURL, config.model, nil)
+        case .ollama:
+            return (ollamaConfig.baseURL, ollamaConfig.model, nil)
         case .openaiOAuth:
             return ("https://api.openai.com",
                     ProcessInfo.processInfo.environment["OPENAI_MODEL"] ?? "gpt-4o-mini",
