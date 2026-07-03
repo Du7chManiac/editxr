@@ -332,6 +332,7 @@ class EditorApp {
         cmds.append(PaletteCommand(title: "Provider: LM Studio", shortcut: mark(.lmStudio)) { [weak self] in
             self?.selectProvider(.lmStudio)
         })
+        cmds.append(submenuCommand("Ollama") { [weak self] in self?.ollamaCommands() ?? [] })
         if state.openAIIsSignedIn {
             cmds.append(PaletteCommand(title: "Provider: OpenAI", shortcut: mark(.openaiOAuth)) { [weak self] in
                 self?.selectProvider(.openaiOAuth)
@@ -371,7 +372,42 @@ class EditorApp {
             },
         ]
     }
-    
+
+    private func ollamaCommands() -> [PaletteCommand] {
+        // Labels show the effective value, marking defaults so it's clear when a
+        // field is unset vs. deliberately customised.
+        let hostLabel  = (state.ollamaHost?.isEmpty == false) ? state.ollamaHost! : "localhost (default)"
+        let portLabel  = (state.ollamaPort.map { $0 > 0 } ?? false) ? String(state.ollamaPort!) : "11434 (default)"
+        let modelLabel = (state.ollamaModel?.isEmpty == false) ? state.ollamaModel! : "llama3.2 (default)"
+        return [
+            PaletteCommand(title: "Set host", shortcut: hostLabel) { [weak self] in
+                guard let self = self else { return }
+                self.commandPanel?.beginInput(prompt: "Ollama host", value: self.state.ollamaHost ?? "", isSecret: false) { [weak self] host in
+                    self?.state.setOllamaHost(host)
+                    self?.syncLLMService()
+                }
+            },
+            PaletteCommand(title: "Set port", shortcut: portLabel) { [weak self] in
+                guard let self = self else { return }
+                let current = self.state.ollamaPort.map(String.init) ?? ""
+                self.commandPanel?.beginInput(prompt: "Ollama port (e.g. 11434)", value: current, isSecret: false) { [weak self] text in
+                    self?.state.setOllamaPort(Int(text.trimmingCharacters(in: .whitespaces)))
+                    self?.syncLLMService()
+                }
+            },
+            PaletteCommand(title: "Set model", shortcut: modelLabel) { [weak self] in
+                guard let self = self else { return }
+                self.commandPanel?.beginInput(prompt: "Ollama model (e.g. llama3.2)", value: self.state.ollamaModel ?? "", isSecret: false) { [weak self] model in
+                    self?.state.setOllamaModel(model)
+                    self?.syncLLMService()
+                }
+            },
+            PaletteCommand(title: "Use Ollama", shortcut: state.llmProvider == .ollama ? "current" : "") { [weak self] in
+                self?.selectProvider(.ollama)
+            },
+        ]
+    }
+
     func start() {
         setInputMode()
         enterAlternateScreen()
@@ -779,6 +815,12 @@ class EditorApp {
     private func syncLLMService() {
         llmService.openRouterKey = state.openRouterKey
         llmService.openRouterModel = state.openRouterModel
+        // nil fields fall back to the OllamaConfig defaults (localhost:11434, llama3.2).
+        var ollama = OllamaConfig()
+        if let host = state.ollamaHost, !host.isEmpty { ollama.host = host }
+        if let port = state.ollamaPort, port > 0 { ollama.port = port }
+        if let model = state.ollamaModel, !model.isEmpty { ollama.model = model }
+        llmService.ollamaConfig = ollama
         llmService.setProvider(state.llmProvider, openAIAccessToken: state.openAIAccessToken)
     }
 
@@ -2941,6 +2983,10 @@ class EditorApp {
         // right-aligned with one column of padding from the edge.
         var providerText = state.llmProvider.displayName
         if state.llmProvider == .openRouter, let model = state.openRouterModel, !model.isEmpty {
+            providerText += " · \(model)"
+        }
+        if state.llmProvider == .ollama {
+            let model = (state.ollamaModel?.isEmpty == false) ? state.ollamaModel! : "llama3.2"
             providerText += " · \(model)"
         }
         let left = "\(Theme.textMuted)\(providerText)\(Theme.reset)"

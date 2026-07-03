@@ -73,8 +73,8 @@ This is a **test** with *markdown*.
 - **AI section editing.** Rewrite the selection or current block with an LLM and
   review it as a red/green inline diff: `y` to accept, `n` to reject. Prompt
   history recalls with ↑/↓.
-- **Bring your own model.** LM Studio (local), OpenAI, OpenRouter, or an offline
-  mock that needs no backend.
+- **Bring your own model.** LM Studio (local), Ollama (local), OpenAI,
+  OpenRouter, or an offline mock that needs no backend.
 - **12 themes, light or dark.** Clay, One Dark Pro, Dracula, GitHub, Monokai,
   Solarized, Nord, Gruvbox, Tokyo Night, Catppuccin, Mono, and System, chosen
   from a rounded command palette (`Auto` follows your terminal background).
@@ -199,6 +199,10 @@ Open the command palette (`Ctrl+P`) → **LLM settings** to pick a provider:
 
 - **LM Studio.** Talks to an OpenAI-compatible endpoint, by default
   `http://localhost:1234`.
+- **Ollama.** Talks to a local [Ollama](https://ollama.com) server via its
+  OpenAI-compatible API, by default `http://localhost:11434` with model
+  `llama3.2`. Host, port, and model are configurable under the **Ollama**
+  submenu (run `ollama pull llama3.2` first, or set your own model).
 - **OpenAI.** Sign in via OAuth (set `OPENAI_OAUTH_CLIENT_ID` in your
   environment first).
 - **OpenRouter.** Set your API key and a model

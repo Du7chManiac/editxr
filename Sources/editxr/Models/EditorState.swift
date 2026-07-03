@@ -79,6 +79,9 @@ class EditorState {
     private(set) var openAIAccessToken: String? = nil
     private(set) var openAIRefreshToken: String? = nil
     private(set) var openAIExpiresAt: Double? = nil
+    private(set) var ollamaHost: String? = nil
+    private(set) var ollamaPort: Int? = nil
+    private(set) var ollamaModel: String? = nil
     
     private var clipboard: String = ""
     private var savedTimer: DispatchWorkItem?
@@ -118,7 +121,10 @@ class EditorState {
         self.openAIAccessToken = config.openAIAccessToken
         self.openAIRefreshToken = config.openAIRefreshToken
         self.openAIExpiresAt = config.openAIExpiresAt
-        
+        self.ollamaHost = config.ollamaHost
+        self.ollamaPort = config.ollamaPort
+        self.ollamaModel = config.ollamaModel
+
         loadFile()
         restoreCursorPosition()
     }
@@ -362,6 +368,9 @@ class EditorState {
         config.openAIAccessToken = openAIAccessToken
         config.openAIRefreshToken = openAIRefreshToken
         config.openAIExpiresAt = openAIExpiresAt
+        config.ollamaHost = ollamaHost
+        config.ollamaPort = ollamaPort
+        config.ollamaModel = ollamaModel
         config.save()
     }
 
@@ -382,6 +391,26 @@ class EditorState {
 
     func setOpenRouterModel(_ model: String) {
         openRouterModel = model
+        saveConfig()
+    }
+
+    /// Set the Ollama host. An empty string clears it back to the default.
+    func setOllamaHost(_ host: String) {
+        let trimmed = host.trimmingCharacters(in: .whitespaces)
+        ollamaHost = trimmed.isEmpty ? nil : trimmed
+        saveConfig()
+    }
+
+    /// Set the Ollama port. A non-positive/invalid value clears it to the default.
+    func setOllamaPort(_ port: Int?) {
+        ollamaPort = (port ?? 0) > 0 ? port : nil
+        saveConfig()
+    }
+
+    /// Set the Ollama model. An empty string clears it back to the default.
+    func setOllamaModel(_ model: String) {
+        let trimmed = model.trimmingCharacters(in: .whitespaces)
+        ollamaModel = trimmed.isEmpty ? nil : trimmed
         saveConfig()
     }
 
