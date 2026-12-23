@@ -4,9 +4,6 @@ This repository is a Swift Package Manager (SPM) project for a
 terminal-based Markdown editor. The codebase is small and mostly lives
 under Sources/editxr.
 
-If there are cursor or copilot rules, follow them first. None were found
-in this repo.
-
 ## Build, run, test
 
 Build (debug):
@@ -164,8 +161,6 @@ Lint/format:
 
 ## Notes for agents
 
-- No Cursor or Copilot rule files are present in the repo.
-- The app is a single target executable; no test target yet.
 - Keep changes minimal and consistent with the current style.
 - Use english for git messages.
 - Use english for code and comments.
